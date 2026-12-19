@@ -126,3 +126,87 @@
 - Configure the GitHub repository.
 - Verify the project from a clean environment.
 - Continue with product data modelling and validation.
+
+---
+
+### Day 02 — 19 December 2026
+
+#### Objectives
+
+- Establish a feature branch workflow.
+- Integrate real-world retail data.
+- Perform exploratory data analysis.
+- Validate dataset integrity and investigate anomalies.
+
+#### Completed Tasks
+
+- [x] Create feature branch feat/product-validation
+- [x] Create simulated product master dataset
+- [x] Integrate FreshRetailNet-50K training data
+- [x] Install Pandas, NumPy and PyArrow
+- [x] Implement memory-efficient batch processing
+- [x] Validate missing values and duplicate records
+- [x] Verify daily time-series continuity
+- [x] Investigate discount anomalies
+- [x] Validate hourly sales consistency
+- [x] Validate hourly stockout consistency
+- [x] Prepare data quality report
+- [x] Run existing regression tests
+- [ ] Add automated tests for data quality rules
+- [ ] Complete GitHub pull request
+
+#### Dataset Summary
+
+| Metric | Result |
+|---|---:|
+| Training records | 4,500,000 |
+| Columns | 19 |
+| Cities | 18 |
+| Stores | 898 |
+| Products | 865 |
+| Store-product combinations | 50,000 |
+| Calendar days | 90 |
+| Duplicate keys | 0 |
+| Missing daily records | 0 |
+| Discount anomalies | 34 |
+| Hourly sales consistency | 100% |
+| Stockout consistency | 100% |
+
+#### Business Findings
+
+- Stockout hour rate was 19.8771%.
+- Stockouts affected 44.2668% of store-product days.
+- Average stockout hours per affected day were 7.18.
+- All 34 unusual discount multipliers involved product 37.
+
+#### Technical Skills Practised
+
+- Pandas data manipulation
+- NumPy vectorization
+- PyArrow batch processing
+- SQLite composite keys
+- SQL aggregation and common table expressions
+- Data quality validation
+- Anomaly detection
+- Feature engineering
+- Git feature branches
+
+#### Testing
+
+- Existing automated tests passed: 6/6
+- Latest pytest execution time: 0.03 seconds
+- Data quality scripts executed manually on the training split.
+
+#### Limitations
+
+- Sales quantities are normalized.
+- Actual lost demand remains unobserved.
+- Procurement costs and supplier lead times remain simulated.
+- The cause of the unusual discount multipliers is unconfirmed.
+
+#### Next Actions
+
+- Add automated tests for data validation.
+- Complete the feature branch review.
+- Prepare a single-store analysis subset.
+- Continue product validation and profitability analysis.
