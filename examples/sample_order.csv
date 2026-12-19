@@ -1,0 +1,6 @@
+sku,product_name,category,unit_cost,pack_size,order_packs,data_source
+P001,Rice 1kg,Grains,300,10,8,Simulated data
+P002,Sugar 1kg,Essentials,250,10,6,Simulated data
+P003,Tea 100g,Beverages,400,12,4,Simulated data
+P004,Milk Powder 400g,Dairy,1100,6,3,Simulated data
+P005,Biscuits 100g,Snacks,150,24,5,Simulated data
