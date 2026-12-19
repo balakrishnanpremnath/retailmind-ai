@@ -179,3 +179,51 @@ of publishing sensitive information.
 
 Excluded dependencies and local resources must be recreated
 when setting up a new development environment.
+
+---
+
+## DEC-009 — Discount Anomaly Handling
+
+Date: 19 December 2026
+Status: Accepted
+
+### Observation
+
+Analysis of 4,500,000 training records identified
+34 discount multipliers exceeding the expected range.
+
+All flagged records belonged to product ID 37
+across six stores.
+
+### Decision
+
+Preserve original discount values and create a
+binary discount_anomaly indicator.
+
+### Rationale
+
+The unusual values may represent legitimate pricing
+variations or data processing issues.
+
+Removing observations without supporting evidence
+could introduce bias and disrupt daily time-series
+continuity.
+
+### Trade-off
+
+Future forecasting models must be evaluated for
+sensitivity to unusual discount values.
+
+### Validation Results
+
+- Flagged records: 34
+- Affected stores: 6
+- Affected products: 1
+- Minimum flagged multiplier: 1.019
+- Maximum flagged multiplier: 1.088
+
+### Outcome
+
+The anomaly detection script successfully exported
+all 34 flagged records for further investigation.
+Original training data remains unchanged.
