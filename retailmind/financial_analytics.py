@@ -37,3 +37,51 @@ def calculate_markup(selling_price, unit_cost):
         Decimal("0.01"),
         rounding=ROUND_HALF_UP
     )
+
+def validate_units_sold(units_sold):
+    """Validate the number of units sold."""
+
+    if type(units_sold) is not int or units_sold < 0:
+        raise ValueError(
+            "Units sold must be a non-negative integer"
+        )
+
+
+def calculate_revenue(selling_price, units_sold):
+    """Calculate total sales revenue in LKR."""
+
+    validate_units_sold(units_sold)
+
+    if selling_price <= 0:
+        raise ValueError("Selling price must be positive")
+
+    return selling_price * units_sold
+
+
+def calculate_total_cost_of_goods_sold(unit_cost, units_sold):
+    """Calculate the total cost of goods sold in LKR."""
+
+    validate_units_sold(units_sold)
+
+    if unit_cost <= 0:
+        raise ValueError("Unit cost must be positive")
+
+    return unit_cost * units_sold
+
+
+def calculate_total_gross_profit(
+    selling_price,
+    unit_cost,
+    units_sold
+):
+    """Calculate total gross profit in LKR."""
+
+    revenue = calculate_revenue(
+        selling_price, units_sold
+    )
+
+    cogs = calculate_total_cost_of_goods_sold(
+        unit_cost, units_sold
+    )
+
+    return revenue - cogs

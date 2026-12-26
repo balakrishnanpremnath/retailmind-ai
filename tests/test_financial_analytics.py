@@ -5,7 +5,10 @@ import pytest
 from retailmind.financial_analytics import (
     calculate_gross_profit,
     calculate_gross_margin,
-    calculate_markup
+    calculate_markup,
+    calculate_revenue,
+    calculate_total_cost_of_goods_sold,
+    calculate_total_gross_profit
 )
 
 def test_gross_margin():
@@ -69,3 +72,46 @@ def test_invalid_selling_price():
 def test_invalid_unit_cost():
     with pytest.raises(ValueError):
         calculate_gross_profit(500, -100)
+
+def test_revenue():
+    assert calculate_revenue(450, 100) == 45000
+
+
+def test_cost_of_goods_sold():
+    assert calculate_total_cost_of_goods_sold(300, 100) == 30000
+
+
+def test_total_gross_profit():
+    assert calculate_total_gross_profit(450, 300, 100) == 15000
+
+
+def test_zero_sales_revenue():
+    assert calculate_revenue(450, 0) == 0
+
+
+def test_zero_sales_gross_profit():
+    assert calculate_total_gross_profit(450, 300, 0) == 0
+
+
+def test_total_loss():
+    assert calculate_total_gross_profit(300, 400, 10) == -1000
+
+
+def test_negative_units_sold():
+    with pytest.raises(ValueError):
+        calculate_revenue(450, -10)
+
+
+def test_decimal_units_sold():
+    with pytest.raises(ValueError):
+        calculate_revenue(450, 2.5)
+
+
+def test_invalid_revenue_price():
+    with pytest.raises(ValueError):
+        calculate_revenue(-450, 100)
+
+
+def test_invalid_cogs_unit_cost():
+    with pytest.raises(ValueError):
+        calculate_total_cost_of_goods_sold(0, 100)
