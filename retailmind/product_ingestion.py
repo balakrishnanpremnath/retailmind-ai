@@ -54,14 +54,14 @@ def transform_products(products):
 
 
 def load_products(products, db_path=DATABASE_PATH):
-    """Insert validated products into SQLite."""
+    """Insert new products and update changed products."""
 
     connection = get_connection(db_path)
 
     try:
         connection.execute("BEGIN")
 
-        connection.executemany(
+        cursor = connection.executemany(
             """
             INSERT INTO products (
                 sku,
@@ -83,13 +83,30 @@ def load_products(products, db_path=DATABASE_PATH):
                 :lead_days,
                 :data_source
             )
+
+            ON CONFLICT(sku) DO UPDATE SET
+                name = excluded.name,
+                category = excluded.category,
+                selling_price = excluded.selling_price,
+                unit_cost = excluded.unit_cost,
+                pack_size = excluded.pack_size,
+                lead_days = excluded.lead_days,
+                data_source = excluded.data_source
+
+            WHERE products.name != excluded.name
+               OR products.category != excluded.category
+               OR products.selling_price != excluded.selling_price
+               OR products.unit_cost != excluded.unit_cost
+               OR products.pack_size != excluded.pack_size
+               OR products.lead_days != excluded.lead_days
+               OR products.data_source != excluded.data_source
             """,
             products
         )
 
         connection.commit()
 
-        return len(products)
+        return cursor.rowcount
 
     except sqlite3.Error:
         connection.rollback()
@@ -116,7 +133,7 @@ if __name__ == "__main__":
 
     print("RetailMind AI - Product ETL Pipeline")
 
-    inserted = ingest_products(input_path)
+    affected_rows = ingest_products(input_path)
 
-    print(f"Products inserted: {inserted}")
+    print(f"Products inserted or updated: {affected_rows}")
     print("ETL pipeline completed successfully.")

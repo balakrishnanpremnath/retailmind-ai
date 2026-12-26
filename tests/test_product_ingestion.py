@@ -113,11 +113,12 @@ def test_complete_etl_pipeline(db_path):
 
 
 def test_duplicate_import(db_path):
-    ingest_products(CSV_PATH, db_path)
+    first_run = ingest_products(CSV_PATH, db_path)
 
-    with pytest.raises(sqlite3.IntegrityError):
-        ingest_products(CSV_PATH, db_path)
+    second_run = ingest_products(CSV_PATH, db_path)
 
+    assert first_run == 5
+    assert second_run == 0
     assert count_products(db_path) == 5
 
 
@@ -132,3 +133,55 @@ def test_transaction_rollback(db_path):
         load_products(clean, db_path)
 
     assert count_products(db_path) == 0
+
+def test_update_existing_price(db_path):
+    ingest_products(CSV_PATH, db_path)
+
+    products = extract_products(CSV_PATH)
+    clean = transform_products(products)
+
+    clean[0]["selling_price"] = 380
+
+    affected = load_products(clean, db_path)
+
+    assert affected == 1
+    assert count_products(db_path) == 5
+
+    connection = get_connection(db_path)
+
+    try:
+        result = connection.execute(
+            "SELECT selling_price FROM products WHERE sku = ?",
+            ("P001",)
+        ).fetchone()
+
+        assert result["selling_price"] == 380
+
+    finally:
+        connection.close()
+
+
+def test_insert_new_product(db_path):
+    ingest_products(CSV_PATH, db_path)
+
+    products = extract_products(CSV_PATH)
+    clean = transform_products(products)
+
+    new_product = clean[0].copy()
+    new_product["sku"] = "P006"
+    new_product["name"] = "Rice 2kg"
+
+    affected = load_products([new_product], db_path)
+
+    assert affected == 1
+    assert count_products(db_path) == 6
+
+
+def test_repeated_import_is_idempotent(db_path):
+    ingest_products(CSV_PATH, db_path)
+
+    for _ in range(3):
+        affected = ingest_products(CSV_PATH, db_path)
+        assert affected == 0
+
+    assert count_products(db_path) == 5
