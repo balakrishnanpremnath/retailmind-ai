@@ -1,0 +1,6 @@
+SKU,Product,Category,Unit Cost (LKR),Selling Price (LKR),Gross Profit per Unit (LKR),Gross Margin (%),Markup (%),Data Source
+P001,Rice 1kg,Grains,300,350,50,14.29,16.67,Simulated data
+P002,Sugar 1kg,Essentials,250,300,50,16.67,20.00,Simulated data
+P003,Tea 100g,Beverages,400,480,80,16.67,20.00,Simulated data
+P004,Milk Powder 400g,Dairy,1100,1250,150,12.00,13.64,Simulated data
+P005,Biscuits 100g,Snacks,150,200,50,25.00,33.33,Simulated data
