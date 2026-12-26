@@ -1,4 +1,10 @@
-from retailmind.product_validation import validate_product
+import csv
+
+from retailmind.product_validation import (
+    validate_product,
+    detect_duplicate_skus,
+    validate_products
+)
 
 
 def sample_product():
@@ -57,3 +63,82 @@ def test_same_day_delivery():
     product["lead_days"] = 0
 
     assert validate_product(product) == []
+
+def test_unique_skus():
+    products = [
+        {"sku": "P001"},
+        {"sku": "P002"},
+        {"sku": "P003"}
+    ]
+
+    assert detect_duplicate_skus(products) == []
+
+
+def test_duplicate_sku():
+    products = [
+        {"sku": "P001"},
+        {"sku": "P002"},
+        {"sku": "P001"}
+    ]
+
+    assert detect_duplicate_skus(products) == [
+        {"row": 4, "sku": "P001"}
+    ]
+
+
+def test_case_insensitive_duplicate():
+    products = [
+        {"sku": "P001"},
+        {"sku": "p001"}
+    ]
+
+    assert detect_duplicate_skus(products) == [
+        {"row": 3, "sku": "P001"}
+    ]
+
+
+def test_whitespace_duplicate():
+    products = [
+        {"sku": "P001"},
+        {"sku": " P001 "}
+    ]
+
+    assert detect_duplicate_skus(products) == [
+        {"row": 3, "sku": "P001"}
+    ]
+
+def test_valid_product_dataset():
+    products = [sample_product()]
+
+    assert validate_products(products) == []
+
+
+def test_empty_product_dataset():
+    assert validate_products([]) == [
+        "Product dataset is empty"
+    ]
+
+
+def test_dataset_with_multiple_errors():
+    product1 = sample_product()
+    product2 = sample_product()
+
+    product2["unit_cost"] = -100
+
+    errors = validate_products([product1, product2])
+
+    assert "Row 3: unit_cost must be at least 1" in errors
+    assert "Row 3: Duplicate SKU P001" in errors
+
+
+def test_sample_products_csv():
+    with open(
+        "examples/products.csv",
+        "r",
+        encoding="utf-8-sig",
+        newline=""
+    ) as file:
+        products = list(csv.DictReader(file))
+
+    assert len(products) == 5
+    assert validate_products(products) == []
