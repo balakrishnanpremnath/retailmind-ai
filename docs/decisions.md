@@ -227,3 +227,172 @@ sensitivity to unusual discount values.
 The anomaly detection script successfully exported
 all 34 flagged records for further investigation.
 Original training data remains unchanged.
+
+---
+
+## DEC-010 — Modular Application Architecture
+
+Date: 26 December 2026
+Status: Accepted
+
+### Decision
+
+Organize reusable business logic within the retailmind Python
+package using separate modules for validation, financial
+analytics, reporting and product ranking.
+
+### Rationale
+
+Modular development improves maintainability, code reuse,
+independent testing and future dashboard integration.
+
+### Trade-off
+
+Multiple modules require consistent import management
+and clear responsibilities.
+
+---
+
+## DEC-011 — Financial Calculation Precision
+
+Date: 26 December 2026
+Status: Accepted
+
+### Decision
+
+Use integer LKR values for monetary inputs and Python Decimal
+for gross margin and markup percentages.
+
+Apply ROUND_HALF_UP to two decimal places for percentage results.
+
+### Rationale
+
+Decimal arithmetic provides predictable rounding behaviour
+for financial calculations.
+
+### Trade-off
+
+Rounded percentages may produce ties between products
+with slightly different underlying profitability.
+
+---
+
+## DEC-012 — Product Validation Strategy
+
+Date: 26 December 2026
+Status: Accepted
+
+### Decision
+
+Validate required text fields, positive integer prices,
+positive pack sizes and non-negative supplier lead times.
+
+Normalize SKU comparisons using uppercase conversion
+and whitespace removal.
+
+### Rationale
+
+Consistent identifiers reduce duplicate product records.
+Same-day delivery remains valid.
+
+Products sold below their purchasing cost are retained
+to support loss analysis.
+
+### Trade-off
+
+The current prototype supports whole-unit quantities
+and whole-rupee prices only.
+
+---
+
+## DEC-013 — Single-Store Dataset Selection
+
+Date: 26 December 2026
+Status: Accepted
+
+### Decision
+
+Select Store 108 from the FreshRetailNet-50K training dataset
+using a predefined historical selection cutoff.
+
+### Selection Criteria
+
+- Selection period: 28 March to 22 May 2024
+- Complete 56-day product history
+- At least one positive sales day per selected product
+- Eligible store size of 20 to 50 active products
+- Target size of 30 products
+- Lowest store ID used to resolve ties
+
+### Results
+
+- Candidate stores evaluated: 898
+- Eligible stores: 365
+- Selected store: 108
+- Selected products: 30
+- Extracted records: 2,700
+- Historical coverage: 90 days
+
+### Rationale
+
+A manageable single-store dataset supports efficient
+development on limited computing resources.
+
+### Trade-off
+
+Results from one store may not generalize to other stores.
+Normalized sales cannot directly represent physical
+purchasing quantities.
+
+---
+
+## DEC-014 — Chronological Data Partitioning
+
+Date: 26 December 2026
+Status: Accepted
+
+### Decision
+
+Separate historical observations chronologically.
+
+| Partition | Days | Records |
+|---|---:|---:|
+| Initial training and selection | 56 | 1,680 |
+| Validation | 34 | 1,020 |
+
+The separate evaluation dataset remains reserved
+for final assessment.
+
+### Rationale
+
+Chronological partitioning helps prevent future information
+from influencing earlier forecasting decisions.
+
+### Trade-off
+
+Limited historical coverage restricts the analysis
+of long-term seasonal patterns.
+
+---
+
+## DEC-015 — Local Dataset Testing
+
+Date: 26 December 2026
+Status: Accepted
+
+### Decision
+
+Use pytest fixtures to validate the extracted store dataset.
+Skip local dataset tests when the required Parquet file
+is unavailable.
+
+### Rationale
+
+The repository excludes downloaded datasets while retaining
+reusable validation tests.
+
+### Trade-off
+
+A clean checkout cannot execute all 75 tests without
+the extracted dataset. Synthetic fixtures are required
+for independent continuous integration checks.
