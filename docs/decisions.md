@@ -396,3 +396,153 @@ reusable validation tests.
 A clean checkout cannot execute all 75 tests without
 the extracted dataset. Synthetic fixtures are required
 for independent continuous integration checks.
+
+---
+
+## DEC-016 — SQLite Database Architecture
+
+Date: 26 December 2026
+Status: Accepted
+
+### Decision
+
+Use SQLite as the primary relational database for the
+initial RetailMind AI prototype.
+
+### Rationale
+
+SQLite provides lightweight, serverless relational storage
+with SQL support, transaction management and minimal
+configuration requirements.
+
+It is suitable for development on an 8 GB RAM laptop.
+
+### Trade-off
+
+Concurrent write operations are limited. A future multi-user
+deployment may require PostgreSQL.
+
+---
+
+## DEC-017 — Database-Level Data Integrity
+
+Date: 26 December 2026
+Status: Accepted
+
+### Decision
+
+Implement SQLite STRICT tables, primary keys, NOT NULL
+constraints and CHECK constraints.
+
+Enable foreign key enforcement on every database connection.
+
+### Rationale
+
+Database constraints provide an additional layer of
+validation when records are inserted or modified.
+
+### Trade-off
+
+Changes to business validation rules may require
+database schema migrations.
+
+---
+
+## DEC-018 — Transactional ETL Pipeline
+
+Date: 26 December 2026
+Status: Accepted
+
+### Decision
+
+Separate product ingestion into extraction, transformation
+and loading functions.
+
+Execute database writes within a transaction.
+
+### Rationale
+
+This approach improves maintainability and prevents partial
+data insertion when database operations fail.
+
+### Validation
+
+Automated tests verified successful ingestion, invalid input
+rejection and transaction rollback.
+
+---
+
+## DEC-019 — Idempotent Product Ingestion
+
+Date: 26 December 2026
+Status: Accepted
+
+### Decision
+
+Use SQLite UPSERT with SKU as the conflict identifier.
+
+Insert new products, update modified records and leave
+unchanged records untouched.
+
+### Rationale
+
+Repeated ingestion of identical input should preserve
+the existing database state without creating duplicates.
+
+### Trade-off
+
+The product master stores current product attributes.
+Historical sales and purchase prices must be preserved
+separately for accurate historical analysis.
+
+---
+
+## DEC-020 — SQL and Python Financial Reconciliation
+
+Date: 26 December 2026
+Status: Accepted
+
+### Decision
+
+Implement financial calculations in SQL and compare
+their results against the Python financial analytics module.
+
+### Rationale
+
+Independent calculations help identify inconsistencies
+in business rules, arithmetic and rounding.
+
+### Validation
+
+The five-product simulated dataset produced matching
+gross profit, gross margin and markup results.
+
+Category aggregation was additionally tested using
+a temporary multi-product category.
+
+### Limitation
+
+Matching results on the current test cases do not
+guarantee identical rounding for every possible input.
+
+---
+
+## DEC-021 — Isolated Database Testing
+
+Date: 26 December 2026
+Status: Accepted
+
+### Decision
+
+Use temporary SQLite databases and pytest fixtures
+for automated database and ingestion tests.
+
+### Rationale
+
+Independent test databases prevent test operations from
+modifying application records and improve repeatability.
+
+### Trade-off
+
+Separate integration checks are still needed to verify
+the persistent application database.
